@@ -1,0 +1,20 @@
+# Tested with Python 3.11-3.13. The cluster runs used the
+# pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime image.
+torch>=2.5
+torchvision
+timm>=1.0            # UNI, H-Optimus-0, Virchow, Virchow2
+huggingface_hub
+transformers         # PRISM (Experiment 3 only)
+numpy
+pandas
+scikit-learn
+scipy
+statsmodels
+tqdm
+matplotlib
+seaborn
+pillow
+opencv-python-headless
+openslide-python     # patch extraction (also needs the openslide system library)
+torchstain           # stain normalisation (Experiment 2 only)
+# MMM encoder: pip install MedicalMultitaskModeling  and  export MMM_LICENSE_ACCEPTED="i accept"

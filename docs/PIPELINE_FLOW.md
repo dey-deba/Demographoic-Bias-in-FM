@@ -3,7 +3,7 @@
 Paths for Step 6 live in `config.sh`; check them on the cluster with `bash check_paths.sh`.
 
 ```
-Step 1  Select slides (LUAD, LUSC; LGG used directly)
+Step 1  Select slides: all diagnostic slides per patient, same rule for LGG, LUAD, LUSC
         preprocessing/01_select_slides.py
         -> one folder of .svs slides per cohort
             |

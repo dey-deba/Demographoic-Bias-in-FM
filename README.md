@@ -45,12 +45,17 @@ Each experiment folder has a `run.sh`. Run everything from the repo root.
 pip install -r requirements.txt
 export HF_TOKEN=...              # UNI, Virchow, H-Optimus, PRISM are gated on Hugging Face
 
-# 1. Slides (LGG is used directly from the MMM data folder)
-python preprocessing/01_select_slides.py --table tcga_luad_all_clean.csv --match slide_id     --src <lung_tcga> --dst <data>/tcga_luad
-python preprocessing/01_select_slides.py --table tcga_lusc_all_clean.csv --match submitter_id --src <lung_tcga> --dst <data>/tcga_lusc
+# 1. Slides: same rule for every cohort = all diagnostic (DX) slides of every patient in the clinical table
+python preprocessing/01_select_slides.py --table <data>/metaData/tcga_lgg_metaData.csv  --src <tcga_lgg>  --dst <data>/slides/LGG --link
+python preprocessing/01_select_slides.py --table <data>/metaData/tcga_luad_metaData.csv --src <lung_tcga> --dst <data>/slides/LUAD
+python preprocessing/01_select_slides.py --table <data>/metaData/tcga_lusc_metaData.csv --src <lung_tcga> --dst <data>/slides/LUSC
 
-# 2. Patches, per cohort and level (see the level-1 note below)
+# 2. Patches, per cohort and level (level 1 is tiled correctly; --legacy-coords reproduces the old buggy tiling)
 python preprocessing/02_extract_patches.py --slides <data>/tcga_luad --out <data>/patches/L0/LUAD --level 0
+
+# 2b. Experiment 2 only: Macenko stain normalisation of the L1 patches (then repeat steps 3 and 4 on them)
+python preprocessing/02b_stain_normalize.py --in <data>/patches/L1/LUAD --out <data>/patches_stainnorm/L1/LUAD \
+    --target <data>/target.png
 
 # 3. Patch manifest with labels (age thresholds from thesis 3.3: LGG 40, LUAD 67, LUSC 68)
 python preprocessing/03_build_patch_manifest.py --patch-root <data>/patches/L0/LUAD \
@@ -61,7 +66,7 @@ python -m embeddings.extract_embeddings --model uni \
     --manifest LGG=<data>/manifests/L0/ManifestLGG.csv --manifest LUAD=... --manifest LUSC=... \
     --out-dir <data>/L0/embeddings_UNI
 
-# 5. Experiments (edit config.sh first)
+# 5. Experiments (edit config.sh first; run 1 before 2, and 4 before 5)
 bash experiments/exp1_magnification/run.sh
 bash experiments/exp2_stain_normalization/run.sh
 bash experiments/exp3_aggregation_prism/run.sh
